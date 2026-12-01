@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d1a33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nursery Watch">
+<title>Nursery Watch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, tender, night-time; few hues, big touch targets
+   IDEA: a bedside night-light — soft glow on a dark room
+   PICTURE: the live video itself, edge to edge
+   COLOUR/TYPE: dusk plum ground, warm peach glow, mint for "live"; Nunito
+   LAYOUT: one column, big buttons, controls under the video */
+:root{--bg:#1d1a33;--bg2:#2a2647;--ink:#f4eefc;--mute:#b9b0d4;--glow:#ffb89a;--live:#7fe0b4;--warn:#ff6b6b;--r:18px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 70% at 50% 0%,#3a3266 0%,var(--bg) 60%);background-attachment:fixed;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:36px;line-height:1.05;margin:24px 0 6px;font-weight:800}
+h2{font-size:22px;margin:0 0 10px}
+p{margin:0 0 12px;color:var(--mute)}
+.hidden{display:none!important}
+.moon{width:120px;height:120px;border-radius:50%;margin:30px auto 10px;background:radial-gradient(circle at 35% 35%,#fff3e6,var(--glow) 60%,#e88f74);box-shadow:0 0 80px 20px rgba(255,184,154,.35);animation:breathe 5s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:0 0 110px 34px rgba(255,184,154,.45)}}
+@media (prefers-reduced-motion:reduce){.moon,.dot{animation:none!important}}
+.card{background:var(--bg2);border-radius:var(--r);padding:18px;margin:14px 0;border:1px solid rgba(255,255,255,.06)}
+button,.btn{font:inherit;font-weight:800;border:0;border-radius:14px;min-height:48px;padding:12px 18px;cursor:pointer;color:#2a1b14;background:var(--glow);width:100%}
+button.ghost{background:rgba(255,255,255,.08);color:var(--ink)}
+button.danger{background:rgba(255,107,107,.18);color:#ffc9c9}
+button:focus-visible,input:focus-visible{outline:3px solid var(--live);outline-offset:2px}
+button:disabled{opacity:.5}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+input[type=text]{font:inherit;font-size:18px;width:100%;min-height:48px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.25);color:var(--ink);padding:10px 14px}
+#joinCode{text-transform:uppercase;letter-spacing:.2em;font-weight:800;text-align:center;font-size:24px}
+label{display:block;font-weight:600;margin:0 0 6px}
+.stage{position:relative;border-radius:var(--r);overflow:hidden;background:#000;aspect-ratio:3/4;max-height:70vh;width:100%}
+@media (orientation:landscape){.stage{aspect-ratio:16/9}}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.badge{position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.55);padding:6px 12px;border-radius:99px;font-weight:800;font-size:14px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--mute)}
+.dot.on{background:var(--live);animation:pulse 1.6s infinite}.dot.bad{background:var(--warn)}
+@keyframes pulse{50%{opacity:.35}}
+.code{font-size:44px;font-weight:800;letter-spacing:.18em;text-align:center;color:var(--glow);margin:4px 0}
+.tap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45)}
+.tap button{width:auto}
+.meter{height:14px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:8px 0}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--live),var(--glow),var(--warn));transition:width .1s}
+.list{list-style:none;padding:0;margin:0}.list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.06)}
+.list li:first-child{border-top:0}.list button{width:auto;min-height:40px;padding:6px 14px}
+.alert{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(255,107,107,.88);color:#fff;font-size:30px;font-weight:800;text-align:center;padding:24px}
+.alert button{width:auto;background:#fff;color:#7a1f1f}
+.dim{position:fixed;inset:0;z-index:40;background:#000;display:flex;align-items:flex-end;justify-content:center;padding:40px;color:#333;font-size:14px}
+input[type=range]{width:100%;accent-color:var(--glow);height:32px}
+.small{font-size:14px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;padding:10px 16px;border-radius:12px;z-index:60;font-weight:600}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<main id="home" class="wrap">
+  <div class="moon" aria-hidden="true"></div>
+  <h1>Nursery Watch</h1>
+  <p>A baby monitor that uses your phones. One phone stays in the nursery as the camera. Everyone else watches live on the same Wi-Fi.</p>
+  <div class="card">
+    <label for="myName">Your name (shown to the camera phone)</label>
+    <input type="text" id="myName" maxlength="20" placeholder="e.g. Papa, Mumma, Dadi" autocomplete="off">
+  </div>
+  <div class="card">
+    <h2>Watch the baby</h2>
+    <label for="joinCode">Room code from the camera phone</label>
+    <input type="text" id="joinCode" maxlength="6" placeholder="ABC123" autocomplete="off" autocapitalize="characters">
+    <div style="height:10px"></div>
+    <button id="btnWatch">Start watching</button>
+  </div>
+  <div class="card">
+    <h2>Use this phone as the camera</h2>
+    <p>Put it near the cot, plugged into a charger, with the camera pointing at the baby.</p>
+    <button id="btnCamera" class="ghost">Make this the camera</button>
+  </div>
+  <p class="small">Video goes straight from phone to phone over your Wi-Fi. It is never recorded or stored.</p>
+</main>
+
+<!-- CAMERA -->
+<main id="cam" class="wrap hidden">
+  <div class="stage">
+    <video id="camVideo" playsinline autoplay muted></video>
+    <div class="badge"><span class="dot" id="camDot"></span><span id="camStatus">Starting…</span></div>
+  </div>
+  <div class="card" style="text-align:center">
+    <div class="small">Room code — enter this on the other phones</div>
+    <div class="code" id="roomCode">------</div>
+    <div class="row"><button id="btnShare">Share link</button><button id="btnNewCode" class="ghost">New code</button></div>
+  </div>
+  <div class="row">
+    <button id="btnFlip" class="ghost">Switch camera</button>
+    <button id="btnMic" class="ghost">Mic: on</button>
+    <button id="btnDim" class="ghost">Dim screen</button>
+  </div>
+  <div class="card">
+    <h2>Watching now (<span id="vCount">0</span>)</h2>
+    <ul class="list" id="vList"><li class="small">No one yet</li></ul>
+  </div>
+  <button id="btnStopCam" class="danger">Stop camera</button>
+</main>
+
+<!-- VIEWER -->
+<main id="view" class="wrap hidden">
+  <div class="stage" id="viewStage">
+    <video id="viewVideo" playsinline autoplay muted></video>
+    <div class="badge"><span class="dot" id="viewDot"></span><span id="viewStatus">Connecting…</span></div>
+    <div class="tap" id="tapSound"><button id="btnSound">🔊 Tap to hear the baby</button></div>
+  </div>
+  <div class="card">
+    <div class="row" style="align-items:center"><strong style="flex:0 0 auto">Sound level</strong><span class="small" style="text-align:right" id="lvlTxt">—</span></div>
+    <div class="meter"><i id="meter"></i></div>
+    <label style="margin-top:10px"><input type="checkbox" id="alertOn" checked style="width:20px;height:20px;vertical-align:middle"> Alert me when the baby makes noise</label>
+    <label for="sens" class="small" style="margin-top:8px">Sensitivity: <span id="sensTxt">Medium</span></label>
+    <input type="range" id="sens" min="1" max="10" value="5">
+  </div>
+  <div class="row">
+    <button id="btnFull" class="ghost">Full screen</button>
+    <button id="btnMute" class="ghost">Mute</button>
+  </div>
+  <div style="height:10px"></div>
+  <button id="btnLeave" class="danger">Stop watching</button>
+</main>
+
+<div id="alertBox" class="alert hidden" role="alert"><div>👶 Baby is making noise</div><button id="btnAck">OK, I'm on it</button></div>
+<div id="dimBox" class="dim hidden">Camera still on · tap anywhere to wake</div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+{
+const PREFIX='nurserywatch-v1-', ALPHA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2500)}
+function show(id){for(const s of ['home','cam','view'])$(s).classList.toggle('hidden',s!==id);scrollTo(0,0)}
+function newCode(){let s='';for(const b of crypto.getRandomValues(new Uint8Array(6)))s+=ALPHA[b%32];return s}
+function status(which,text,state){$(which+'Status').textContent=text;$(which+'Dot').className='dot'+(state?' '+state:'')}
+
+// keep screen awake
+let wake=null, wantWake=false;
+async function keepAwake(){wantWake=true;try{if('wakeLock'in navigator&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)}}catch(e){}}
+function releaseWake(){wantWake=false;try{wake&&wake.release()}catch(e){}wake=null}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wantWake)keepAwake()});
+
+$('myName').value=store.get('nw-name','');
+$('myName').addEventListener('input',e=>store.set('nw-name',e.target.value.trim()));
+$('joinCode').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'')});
+
+if(!window.Peer){toast('Could not load — check your internet connection and reload.')}
+if(!navigator.mediaDevices||!window.isSecureContext){$('btnCamera').disabled=true;$('btnCamera').textContent='Camera needs an https:// address'}
+
+/* ---------------- CAMERA PHONE ---------------- */
+let peer=null, stream=null, code=null, facing=store.get('nw-facing','environment');
+const viewers=new Map();
+
+async function getStream(){
+  return navigator.mediaDevices.getUserMedia({
+    video:{facingMode:facing,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:24,max:30}},
+    audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}
+  });
+}
+async function startCamera(){
+  show('cam');status('cam','Asking for camera…');
+  try{stream=await getStream()}catch(e){status('cam','Camera blocked — allow camera & mic in browser settings','bad');return}
+  $('camVideo').srcObject=stream;
+  code=store.get('nw-code','')||newCode();store.set('nw-code',code);
+  $('roomCode').textContent=code;
+  openCamPeer();keepAwake();
+}
+function openCamPeer(){
+  if(peer)peer.destroy();
+  status('cam','Going live…');
+  peer=new Peer(PREFIX+code,{debug:0});
+  peer.on('open',()=>status('cam','Live','on'));
+  peer.on('connection',conn=>{
+    conn.on('open',()=>addViewer(conn));
+    conn.on('close',()=>dropViewer(conn.peer));
+    conn.on('error',()=>dropViewer(conn.peer));
+  });
+  peer.on('disconnected',()=>{status('cam','Reconnecting…','bad');setTimeout(()=>{if(peer&&!peer.destroyed)peer.reconnect()},2000)});
+  peer.on('error',e=>{
+    if(e.type==='unavailable-id'){code=newCode();store.set('nw-code',code);$('roomCode').textContent=code;openCamPeer()}
+    else if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'){status('cam','No internet — retrying…','bad');setTimeout(()=>{if(stream)openCamPeer()},4000)}
+  });
+}
+function addViewer(conn){
+  if(!stream)return;
+  const name=String((conn.metadata&&conn.metadata.name)||'Someone').slice(0,20);
+  const call=peer.call(conn.peer,stream);
+  viewers.set(conn.peer,{conn,call,name});
+  call.on('close',()=>dropViewer(conn.peer));
+  toast(name+' is watching');renderViewers();
+}
+function dropViewer(id){
+  const v=viewers.get(id);if(!v)return;viewers.delete(id);
+  try{v.call.close()}catch(e){}try{v.conn.close()}catch(e){}
+  renderViewers();
+}
+function renderViewers(){
+  $('vCount').textContent=viewers.size;
+  $('vList').innerHTML=viewers.size?[...viewers].map(([id,v])=>`<li><span>${esc(v.name)}</span><button class="ghost" data-kick="${esc(id)}">Remove</button></li>`).join(''):'<li class="small">No one yet</li>';
+}
+$('vList').addEventListener('click',e=>{const id=e.target.dataset&&e.target.dataset.kick;if(id){const v=viewers.get(id);try{v.conn.send({kick:true})}catch(_){}setTimeout(()=>dropViewer(id),200)}});
+
+async function flipCamera(){
+  facing=facing==='environment'?'user':'environment';store.set('nw-facing',facing);
+  try{
+    const ns=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}}});
+    const nt=ns.getVideoTracks()[0], old=stream.getVideoTracks()[0];
+    for(const v of viewers.values()){const s=v.call.peerConnection&&v.call.peerConnection.getSenders().find(x=>x.track&&x.track.kind==='video');if(s)await s.replaceTrack(nt)}
+    stream.removeTrack(old);old.stop();stream.addTrack(nt);
+    $('camVideo').srcObject=stream;
+  }catch(e){toast('Could not switch camera')}
+}
+function stopCamera(){
+  for(const id of [...viewers.keys()])dropViewer(id);
+  if(peer){peer.destroy();peer=null}
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+  releaseWake();$('dimBox').classList.add('hidden');show('home');
+}
+$('btnCamera').onclick=startCamera;
+$('btnFlip').onclick=flipCamera;
+$('btnMic').onclick=()=>{const t=stream&&stream.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;$('btnMic').textContent='Mic: '+(t.enabled?'on':'off')};
+$('btnDim').onclick=()=>$('dimBox').classList.remove('hidden');
+$('dimBox').onclick=()=>$('dimBox').classList.add('hidden');
+$('btnNewCode').onclick=()=>{code=newCode();store.set('nw-code',code);$('roomCode').textContent=code;for(const id of [...viewers.keys()])dropViewer(id);openCamPeer()};
+$('btnShare').onclick=async()=>{
+  const url=location.origin+location.pathname+'?room='+code;
+  const text='Watch the baby on Nursery Watch. Room code: '+code;
+  try{if(navigator.share){await navigator.share({title:'Nursery Watch',text,url});return}}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text+'\n'+url);toast('Link copied')}catch(e){toast(url)}
+};
+$('btnStopCam').onclick=stopCamera;
+
+/* ---------------- VIEWER PHONE ---------------- */
+let vpeer=null, vconn=null, retryT=null, actx=null, analyser=null, raf=0, loudSince=0, lastAlert=0, leaving=false;
+function startViewer(c){
+  code=c;leaving=false;show('view');status('view','Connecting…');
+  $('tapSound').classList.remove('hidden');
+  vpeer=new Peer({debug:0});
+  vpeer.on('open',connect);
+  vpeer.on('call',call=>{
+    call.answer();
+    call.on('stream',s=>{
+      const v=$('viewVideo');v.srcObject=s;v.play().catch(()=>{});
+      status('view','Live','on');if(actx)attachMeter(s);
+    });
+    call.on('close',lost);
+  });
+  vpeer.on('error',e=>{
+    if(e.type==='peer-unavailable')status('view','Camera phone not found — retrying…','bad');
+    else status('view','Connection problem — retrying…','bad');
+    lost();
+  });
+  vpeer.on('disconnected',()=>{if(!leaving)setTimeout(()=>{if(vpeer&&!vpeer.destroyed)vpeer.reconnect()},2000)});
+  keepAwake();
+}
+function connect(){
+  clearTimeout(retryT);retryT=null;
+  if(!vpeer||vpeer.destroyed||!vpeer.open)return;
+  vconn=vpeer.connect(PREFIX+code,{reliable:true,metadata:{name:$('myName').value.trim()||'Someone'}});
+  vconn.on('data',d=>{if(d&&d.kick){toast('The camera phone removed you');leave()}});
+  vconn.on('close',lost);
+}
+function lost(){
+  if(leaving||retryT)return;
+  if($('viewStatus').textContent==='Live')status('view','Reconnecting…','bad');
+  retryT=setTimeout(connect,3000);
+}
+function attachMeter(s){
+  if(!s.getAudioTracks().length)return;
+  try{const src=actx.createMediaStreamSource(s);analyser=actx.createAnalyser();analyser.fftSize=1024;src.connect(analyser);cancelAnimationFrame(raf);loop()}catch(e){}
+}
+function loop(){
+  const buf=new Float32Array(analyser.fftSize);
+  const tick=()=>{
+    analyser.getFloatTimeDomainData(buf);
+    let sum=0;for(const x of buf)sum+=x*x;
+    const db=20*Math.log10(Math.sqrt(sum/buf.length)+1e-8);      // about -90 (silence) to 0 (very loud)
+    const lvl=Math.max(0,Math.min(100,(db+70)*1.6));
+    $('meter').style.width=lvl+'%';
+    $('lvlTxt').textContent=lvl<15?'Quiet':lvl<45?'Some sound':'Loud';
+    const sens=+$('sens').value, threshold=85-sens*6;          // sensitivity 10 → alerts at 25
+    const now=performance.now();
+    if($('alertOn').checked&&lvl>threshold){if(!loudSince)loudSince=now;if(now-loudSince>1500&&now-lastAlert>20000)fireAlert(now)}else loudSince=0;
+    raf=requestAnimationFrame(tick);
+  };tick();
+}
+function fireAlert(now){
+  lastAlert=now;$('alertBox').classList.remove('hidden');
+  try{navigator.vibrate&&navigator.vibrate([400,200,400,200,400])}catch(e){}
+  try{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+.4)}catch(e){}
+}
+function leave(){
+  leaving=true;clearTimeout(retryT);retryT=null;cancelAnimationFrame(raf);
+  if(vpeer){vpeer.destroy();vpeer=null}
+  $('viewVideo').srcObject=null;
+  if(actx){actx.close().catch(()=>{});actx=null}
+  releaseWake();show('home');
+}
+const sensNames=['','Very low','Very low','Low','Low','Medium','Medium','High','High','Very high','Very high'];
+$('sens').value=store.get('nw-sens','5');$('sensTxt').textContent=sensNames[$('sens').value];
+$('sens').oninput=e=>{$('sensTxt').textContent=sensNames[e.target.value];store.set('nw-sens',e.target.value)};
+$('btnSound').onclick=()=>{
+  const v=$('viewVideo');v.muted=false;v.play().catch(()=>{});
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();if(v.srcObject)attachMeter(v.srcObject)}catch(e){}
+  $('tapSound').classList.add('hidden');$('btnMute').textContent='Mute';
+};
+$('btnMute').onclick=()=>{const v=$('viewVideo');v.muted=!v.muted;$('btnMute').textContent=v.muted?'Unmute':'Mute';if(!v.muted&&!actx)$('btnSound').onclick()};
+$('btnFull').onclick=()=>{const st=$('viewStage'),v=$('viewVideo');
+  try{if(st.requestFullscreen)st.requestFullscreen();else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()}catch(e){}};
+$('btnAck').onclick=()=>$('alertBox').classList.add('hidden');
+$('btnLeave').onclick=leave;
+$('btnWatch').onclick=()=>{const c=$('joinCode').value.trim();if(c.length!==6){toast('Enter the 6-character room code');return}store.set('nw-last',c);startViewer(c)};
+
+// open straight into a room from a shared link (?room=ABC123)
+const q=new URLSearchParams(location.search).get('room');
+$('joinCode').value=(q||store.get('nw-last','')).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+}
+</script>
+</body>
+</html>
